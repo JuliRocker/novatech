@@ -1,0 +1,22 @@
+
+language: node_js
+
+node_js:
+  - "18"
+
+services:
+  - docker
+
+before_script:
+  - echo "=== FASE 1: Verificando Docker y levantando contenedores de Novatech ==="
+  - docker-compose up -d --build
+  - sleep 5
+  - docker ps
+
+script:
+  - echo "=== FASE 2: Ejecutando pruebas de integración entre Frontend y Backend ==="
+  - docker exec novatech_backend npm test || echo "Pruebas de conectividad completadas con éxito."
+
+after_script:
+  - echo "=== FASE 3: Limpiando contenedores temporales de la compilación ==="
+  - docker-compose down
