@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: ["main", "develop"]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
@@ -20,6 +24,10 @@ jobs:
 
       - name: Validar construcción de la imagen Frontend
         run: docker build -t novatech-frontend:latest .
+
+      - name: Convertir nombre de usuario a minúsculas para GHCR
+        run: |
+          echo "REPO_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
       - name: Autenticación en GitHub Container Registry (GHCR)
         if: github.ref == 'refs/heads/main'
@@ -35,4 +43,4 @@ jobs:
         with:
           context: ./backend
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/novatech-backend:latest
+          tags: ghcr.io/${{ env.REPO_OWNER }}/novatech-backend:latest
