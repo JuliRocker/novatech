@@ -1,21 +1,38 @@
-name: CI Docker Build Novatech 
 
-on: 
-  push: 
-    branches: [ "main", "master" ] 
-  pull_request: 
-    branches: [ "main", "master" ] 
-      
-jobs: 
-  build: 
-    runs-on: ubuntu-latest 
-    
-    steps: 
-    - name: Descargar código del repositorio 
-      uses: actions/checkout@v4 
-      
-    - name: Validar construcción de la imagen Backend 
-      run: docker build -t novatech-backend:latest ./backend 
-      
-    - name: Validar construcción de la imagen Frontend 
-      run: docker build -t novatech-frontend:latest .
+name: CI Docker Build Novatech
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar construcción de la imagen Backend
+        run: docker build -t novatech-backend:latest ./backend
+
+      - name: Validar construcción de la imagen Frontend
+        run: docker build -t novatech-frontend:latest .
+
+      - name: Autenticación en GitHub Container Registry (GHCR)
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagen en GHCR (Criterio Nivel Excelente)
+        if: github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/novatech-backend:latest
